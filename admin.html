@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CommunityCare admin</title>
+<style>
+:root{--o:#c4520a;--tint:#fff4ec}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--o);font:17px/1.5 "Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:22px 18px 48px}
+h1{font-size:1.7rem;margin:0 0 6px}
+p{margin:0 0 14px}
+input{width:100%;font:inherit;padding:12px;border:1.5px solid var(--o);border-radius:10px;color:var(--o);margin-bottom:10px}
+button{font:600 .95rem "Segoe UI",Helvetica,Arial,sans-serif;cursor:pointer;border-radius:8px;border:1.5px solid var(--o);background:#fff;color:var(--o);padding:8px 12px}
+button.main{background:var(--o);color:#fff;width:100%;padding:13px;font-size:1.05rem}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0}
+.item{border:1px solid var(--o);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.item.dim{opacity:.55}
+.top{display:flex;justify-content:space-between;gap:10px}
+.tag{font-size:.82rem;border:1px solid var(--o);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.tag.Urgent{background:var(--o);color:#fff}
+.item p{margin:6px 0 0;font-size:.95rem;overflow-wrap:anywhere}
+.item img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--o);margin:8px 8px 0 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+a{color:var(--o)}
+.err{min-height:1.3em}
+#panel{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CommunityCare admin</h1>
+  <div id="gate">
+    <p>Enter the admin password to see every report people have sent.</p>
+    <input type="password" id="pw" aria-label="Admin password" autocomplete="current-password">
+    <p class="err" id="err"></p>
+    <button class="main" id="go" type="button">Open reports</button>
+  </div>
+  <div id="panel">
+    <div class="bar"><span id="count"></span><span><button id="refresh" type="button">Refresh</button> <button id="out" type="button">Log out</button></span></div>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+var pw=sessionStorage.getItem("cc-admin")||"", data=[];
+function $(i){return document.getElementById(i);}
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML;}
+function show(on){$("gate").style.display=on?"none":"block";$("panel").style.display=on?"block":"none";}
+async function load(){
+  try{
+    var r=await fetch("/api/reports",{headers:{Authorization:"Bearer "+pw}});
+    if(r.status===401){sessionStorage.removeItem("cc-admin");show(false);$("err").textContent="Wrong password.";return;}
+    if(!r.ok){show(false);$("err").textContent="Couldn’t load reports. Check that storage is connected in Vercel.";return;}
+    data=(await r.json()).reports;sessionStorage.setItem("cc-admin",pw);show(true);render();
+  }catch(e){show(false);$("err").textContent="Couldn’t reach the server.";}
+}
+function render(){
+  $("count").textContent=data.length+(data.length===1?" report":" reports");
+  $("list").innerHTML=data.length?data.map(function(r,i){
+    var ph=(r.photos||[]).map(function(p){return '<img src="'+p+'" alt="Photo">';}).join("");
+    var mp=r.pin?' &middot; <a href="https://www.google.com/maps?q='+r.pin[0]+','+r.pin[1]+'" target="_blank" rel="noopener">Map</a>':"";
+    return '<article class="item'+((r.done||r.cancelled)?' dim':'')+'"><div class="top"><b>'+esc(r.type)+'</b><span class="tag '+esc(r.sev)+'">'+esc(r.sev)+'</span></div>'
+      +'<p>'+esc(r.loc)+'</p><p>'+esc(r.desc)+'</p>'+(r.start?'<p>Started at '+esc(r.start)+'</p>':'')
+      +(r.by||r.phone?'<p><b>From:</b> '+esc(r.by)+(r.phone?' &middot; <a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a>':'')+'</p>':'<p>From: guest</p>')
+      +(r.cancelled?'<p><b>Cancelled:</b> '+esc(r.cancelled.reason)+(r.cancelled.note?' &mdash; '+esc(r.cancelled.note):'')+'</p>':'')
+      +(r.done?'<p><b>Resolved</b></p>':'')+ph
+      +'<p>'+esc(r.ref)+' &middot; '+esc(r.date)+mp+'</p>'
+      +'<div class="acts"><button data-a="done" data-i="'+i+'">'+(r.done?'Reopen':'Mark resolved')+'</button>'
+      +(r.cancelled?'<button data-a="restore" data-i="'+i+'">Restore</button>':'<button data-a="cancel" data-i="'+i+'">Cancel</button>')
+      +'<button data-a="remove" data-i="'+i+'">Delete</button></div></article>';
+  }).join(""):'<p>No reports yet.</p>';
+}
+async function post(body){
+  await fetch("/api/reports",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+pw},body:JSON.stringify(body)});
+  load();
+}
+$("list").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  var r=data[+b.dataset.i],a=b.dataset.a;
+  if(a==="done")post({action:"update",id:r.id,patch:{done:!r.done}});
+  else if(a==="restore")post({action:"update",id:r.id,patch:{cancelled:null}});
+  else if(a==="cancel"){var why=prompt("Reason for cancelling this report?");if(why&&why.trim())post({action:"update",id:r.id,patch:{cancelled:{reason:why.trim(),note:""}}});}
+  else if(a==="remove"){if(confirm("Delete this report for good?"))post({action:"remove",id:r.id});}
+});
+$("go").onclick=function(){pw=$("pw").value;$("err").textContent="";load();};
+$("pw").addEventListener("keydown",function(e){if(e.key==="Enter")$("go").click();});
+$("refresh").onclick=load;
+$("out").onclick=function(){pw="";sessionStorage.removeItem("cc-admin");$("pw").value="";show(false);};
+if(pw)load();
+</script>
+</body>
+</html>

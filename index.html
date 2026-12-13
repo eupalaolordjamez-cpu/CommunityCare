@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CommunityCare</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#ffffff; --surface:#ffffff; --ink:#c4520a; --muted:#c4520a;
+  --brand:#c4520a; --brand-ink:#ffffff; --accent:#c4520a; --soft:#ffffff; --line:#c4520a; --ok:#c4520a;
+  --land:#ffffff; --sea:#ffffff; --tint:#fff4ec;
+  --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+
+:root[data-theme="dark"]{
+  --bg:#140b05; --surface:#140b05; --ink:#f28a30; --muted:#f28a30;
+  --brand:#f28a30; --brand-ink:#140b05; --accent:#f28a30; --soft:#140b05; --line:#f28a30; --ok:#f28a30;
+  --land:#140b05; --sea:#140b05; --tint:#2a1608; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body)}
+.wrap{max-width:560px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:relative;margin-bottom:18px}
+.hbtns{display:flex;gap:8px;margin-left:auto}
+.is-login header{justify-content:center;min-height:44px}
+.is-login .hbtns{position:absolute;top:0;right:0;margin:0}
+#login{text-align:center}
+#login input{text-align:center}
+.hbtns .icon{width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;display:inline-grid;place-items:center;-webkit-tap-highlight-color:transparent;outline:0}
+.icon.ghost:hover{background:none;color:var(--brand)}
+.icon:active{opacity:.6}
+.icon svg{width:24px;height:24px}
+.sm .core{transform-box:fill-box;transform-origin:center;transform:scale(.56);transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.sm .cut{transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.sm .rays{transform-box:fill-box;transform-origin:center;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .35s}
+:root[data-theme="dark"] .sm .core{transform:scale(1)}
+:root[data-theme="dark"] .sm .cut{transform:translate(-8px,6px)}
+:root[data-theme="dark"] .sm .rays{transform:rotate(90deg) scale(.3);opacity:0}
+#toggle .i-new{display:none}
+#toggle.new .i-new{display:block}
+#toggle.new .i-doc{display:none}
+@media (prefers-reduced-motion:reduce){.sm *{transition:none!important}}
+.brand{display:flex;align-items:center;gap:9px;font:800 1.35rem var(--head);letter-spacing:-.01em}
+.brand svg{width:30px;height:30px}
+button{font:600 1rem var(--body);cursor:pointer;border-radius:10px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ghost{background:none;border:1.5px solid var(--brand);color:var(--brand);padding:9px 14px;font-size:.92rem}
+@media (hover:hover){.ghost:hover{background:var(--brand);color:var(--brand-ink)}}
+.bar{height:7px;background:var(--bg);border:1px solid var(--brand);border-radius:9px;overflow:hidden;margin-bottom:30px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s ease}
+.stage{position:relative;min-height:340px}
+.step{display:none}
+.step.active{display:block;animation:in-next .35s cubic-bezier(.2,.7,.2,1) both}
+.step.active.prev{animation-name:in-prev}
+.step.out{display:block;animation:out-next .18s ease-in both;pointer-events:none}
+.step.out.prev{animation-name:out-prev}
+@keyframes in-next{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
+@keyframes in-prev{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+@keyframes out-next{to{opacity:0;transform:translateX(-36px)}}
+@keyframes out-prev{to{opacity:0;transform:translateX(36px)}}
+h1{font:800 clamp(1.9rem,7.5vw,2.6rem)/1.08 var(--head);letter-spacing:-.02em;margin:0 0 8px;outline:0}
+.sub{color:var(--muted);margin:0 0 22px}
+.opts{display:grid;gap:9px}
+.opt{text-align:left;padding:14px 16px;background:var(--tint);border:1.5px solid var(--line);color:var(--ink);font-weight:400;font-size:1.05rem}
+.opt:hover{border-color:var(--accent)}
+.opt[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink);font-weight:600}
+.sevs .opt[aria-pressed=true] span{color:var(--brand-ink)}
+.sevs .opt b{display:block;font-weight:600}
+.sevs .opt span{color:var(--muted);font-size:.92rem}
+input[type=text],textarea{width:100%;font:inherit;font-size:1.05rem;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:14px}
+input[type=text]:focus,textarea:focus{border-color:var(--brand)}
+textarea{min-height:140px;resize:vertical}
+select{font:inherit;font-size:1.05rem;color:var(--ink);background:var(--tint);border:1.5px solid var(--line);border-radius:10px;padding:13px 10px;width:100%}
+.time{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.lbl{display:block;font-weight:600;margin:18px 0 8px}
+input[type=file]{width:100%;font:inherit;color:var(--muted)}
+.err{color:var(--brand);font-size:.95rem;margin:8px 0 0;min-height:1.2em}
+.hint{font-size:.9rem;color:var(--muted);margin:6px 0 0}
+input::placeholder{color:var(--muted);opacity:.65}
+.drop{position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto;border:2px dashed var(--brand);border-radius:16px;background:var(--tint);color:var(--brand);font:600 1.3rem var(--body);text-align:center;cursor:pointer}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+input[type=file]::file-selector-button{background:var(--brand);color:var(--brand-ink);border:0;border-radius:8px;padding:9px 13px;margin-right:10px;font:600 .95rem var(--body);cursor:pointer}
+.nav{display:flex;gap:10px;margin-top:26px}
+.nav .next{flex:1;padding:15px;border:0;background:var(--brand);color:var(--brand-ink);font-size:1.05rem}
+.nav .next:hover{filter:brightness(1.08)}
+.nav .back{padding:15px 18px}
+.mapbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--tint);max-width:250px;margin:14px auto 0}
+.mapbox svg{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.land{fill:#5fae6e;stroke:#2f7a45;stroke-width:.8;stroke-linejoin:round}
+.maprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;justify-content:center}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ph{position:relative;width:76px;height:76px}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ph button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);padding:0;line-height:1}
+.confirm{background:var(--soft);border:1.5px solid var(--accent);border-radius:14px;padding:18px;margin-bottom:22px}
+.confirm strong{color:var(--brand)}
+.emerg{margin:26px 0 0;padding:12px 14px;border-left:4px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;font-size:.93rem}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.item.done{opacity:.6}
+.item .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.item b{font-family:var(--head)}
+.tag{font-size:.82rem;padding:2px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.Urgent{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
+.item p{margin:6px 0 0;color:var(--muted);font-size:.95rem;overflow-wrap:anywhere}
+.item .photos img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.item .photos{margin-top:8px}
+.item .meta{font-size:.85rem;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted)}
+.item .meta a{color:var(--brand)}
+.item .acts button{background:none;border:1px solid var(--line);color:var(--ink);padding:5px 10px;font-size:.85rem}
+.empty{color:var(--muted);padding:18px;border:1px dashed var(--line);border-radius:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.modal .card{max-height:90vh;overflow:auto}
+.review{padding:18px;border:1.5px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;font-size:1.15rem;font-weight:600;overflow-wrap:anywhere}
+.review em{color:var(--muted);font-weight:400}
+#done{display:none}
+#login{display:none}
+.who{font-size:.9rem;margin:0 0 14px}
+.link{background:none;border:0;padding:0;color:var(--brand);text-decoration:underline;font:inherit;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(196,82,10,.35);animation:mfade .2s ease both}
+.modal[hidden]{display:none}
+.modal .card{width:100%;max-width:420px;background:var(--bg);border:2px solid var(--brand);border-radius:18px;padding:22px 20px;animation:mpop .28s cubic-bezier(.2,.9,.3,1.2) both}
+.modal h2{font:800 1.5rem/1.1 var(--head);margin:0 0 6px;color:var(--ink)}
+.modal .nav{margin-top:20px}
+@keyframes mfade{from{opacity:0}}
+@keyframes mpop{from{opacity:0;transform:translateY(16px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.modal,.modal .card{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.step,.step.out,.bar i{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3C22 3 8 19 8 29a14 14 0 0 0 28 0C36 19 22 3 22 3Z" fill="var(--accent)"/><path d="M15 29a7 7 0 0 0 7 7" stroke="var(--bg)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      CommunityCare
+    </div>
+    <div class="hbtns">
+      <button class="ghost icon" id="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode">
+        <svg class="sm" viewBox="0 0 24 24" aria-hidden="true">
+          <mask id="moonmask"><rect width="24" height="24" fill="#fff"/><circle class="cut" cx="24" cy="2" r="6" fill="#000"/></mask>
+          <g mask="url(#moonmask)"><circle class="core" cx="12" cy="12" r="9" fill="currentColor"/></g>
+          <g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g>
+        </svg>
+      </button>
+      <button class="ghost icon" id="toggle" type="button" aria-label="View reports" title="View reports">
+        <svg class="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8l4.5 4.5v14a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/><path d="M14 2.5V7h4.5M8.5 12h7M8.5 16h7"/></svg>
+        <svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section id="login" aria-label="Log in">
+    <h1>Welcome to CommunityCare</h1>
+    <p class="sub">Log in with your name and phone number so we can reach you about your reports.</p>
+    <label class="lbl" for="lname" style="margin-top:0">Your name</label>
+    <input type="text" id="lname" autocomplete="name">
+    <p class="err" id="e-lname"></p>
+    <label class="lbl" for="lphone">Phone number</label>
+    <input type="text" id="lphone" inputmode="tel" autocomplete="tel" placeholder="For example, 0917 123 4567">
+    <p class="err" id="e-lphone"></p>
+    <div class="nav"><button class="next" id="login-go" type="button">Log in</button></div>
+  </section>
+
+  <section id="wizard" aria-label="Report a water problem">
+    <p class="who"><span id="who"></span> <button type="button" class="link" id="logout">Log out</button></p>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <div class="stage" id="stage">
+
+      <div class="step" data-step="0">
+        <h1 tabindex="-1">What’s the water problem?</h1>
+        <p class="sub">Tap the one that fits best.</p>
+        <div class="opts" id="types"></div>
+      </div>
+
+      <div class="step" data-step="1">
+        <h1 tabindex="-1">Where is it?</h1>
+        <p class="sub">Type the address, then tap the map to drop a pin. The pin is optional.</p>
+        <input type="text" id="loc" autocomplete="street-address" aria-label="Address" placeholder="Barangay, street or landmark, city or province">
+        <p class="err" id="e-loc"></p>
+        <div class="mapbox"><svg id="map" viewBox="0 0 270 400" role="img" aria-label="Map of the Philippines"></svg></div>
+        <div class="maprow">
+          <button type="button" class="ghost" id="geo">Use my location</button>
+          <button type="button" class="ghost" id="clearpin">Clear pin</button>
+        </div>
+        <p class="hint" id="pinout" style="text-align:center">No pin placed</p>
+      </div>
+
+      <div class="step" data-step="3">
+        <h1 tabindex="-1">How serious is it?</h1>
+        <p class="sub">Tap one to continue.</p>
+        <div class="opts sevs" id="sevs"></div>
+      </div>
+
+      <div class="step" data-step="4">
+        <h1 tabindex="-1">What are you seeing?</h1>
+        <p class="sub">When did it start? How big is it? Is anyone affected?</p>
+        <textarea id="desc" aria-label="Description"></textarea>
+        <p class="err" id="e-desc"></p>
+        <label class="lbl" for="th">When did it start? (optional)</label>
+        <div class="time">
+          <select id="th" aria-label="Hour"></select>
+          <select id="tm" aria-label="Minutes"></select>
+          <select id="tp" aria-label="AM or PM"><option>AM</option><option>PM</option></select>
+        </div>
+      </div>
+
+      <div class="step" data-step="5">
+        <h1 tabindex="-1">Do you have photos?</h1>
+        <p class="sub">Add up to 3. You can skip this.</p>
+        <label class="drop"><input type="file" id="photo" accept="image/*" multiple aria-label="Add a photo"><span>Add a photo</span></label>
+        <div class="photos" id="pv"></div>
+        <p class="err" id="e-photo"></p>
+      </div>
+
+
+
+
+    </div>
+
+    <div class="nav">
+      <button class="ghost back" id="back" type="button">Back</button>
+      <button class="next" id="next" type="button">Next</button>
+    </div>
+    <p class="emerg"><b>Water gushing, or sewage entering a home?</b> Call 911 or your local water district’s emergency line now instead of waiting on this form.</p>
+  </section>
+
+  <section id="done" aria-live="polite">
+    <div class="confirm" id="ok" hidden><strong>Report sent.</strong> Your reference is <span id="ref"></span>. Keep it to follow up.</div>
+    <h1 style="font-size:1.7rem">Recent reports</h1>
+    <div id="items" style="margin-top:14px"></div>
+    <div class="nav"><button class="next" id="again" type="button">Report another problem</button></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h2 id="mt">Is this right?</h2>
+    <p class="sub" id="cq"></p>
+    <div class="review" id="ca"></div>
+    <div class="nav">
+      <button class="ghost back" id="mback" type="button">Change answer</button>
+      <button class="next" id="myes" type="button">Yes, continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="rmodal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="rt">
+    <h2 id="rt">Cancel this report?</h2>
+    <p class="sub">Why are you doing this?</p>
+    <div class="opts" id="rreasons"></div>
+    <textarea id="rnote" style="min-height:80px;margin-top:10px" placeholder="Add a note (optional)" aria-label="Note"></textarea>
+    <p class="err" id="e-reason"></p>
+    <div class="nav">
+      <button class="ghost back" id="rno" type="button">Keep report</button>
+      <button class="next" id="ryes" type="button">Yes, cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY="communitycare-reports-v1", reports=[], photos=[], pin=null, K=24, cur=0, TOTAL=5, busy=false;
+  var data={type:"",sev:"Moderate"};
+  try{ reports=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ reports=[]; }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(reports)); return true; }catch(e){ return false; } }
+  function $(id){ return document.getElementById(id); }
+  function rid(){ try{ var a=new Uint8Array(12); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(b){ return ("0"+b.toString(16)).slice(-2); }).join(""); }catch(e){ return Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2); } }
+  function sync(body){ try{ fetch("/api/reports",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).catch(function(){}); }catch(e){} }
+  function upd(r,patch){ if(r.id) sync({action:"update",id:r.id,token:r.token,patch:patch}); }
+  function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+  function px(lon,lat){ return [(lon-116)*K,(21-lat)*K]; }
+
+  var TYPES=["Leaking or burst pipe","No water supply","Dirty or discolored water","Bad smell or taste","Low water pressure","Sewage overflow","Blocked drain or flooding","Other"];
+  var SEVS=[["Minor","Small issue, not affecting daily life"],["Moderate","Affecting some people or daily tasks"],["Urgent","Health risk or many people affected"]];
+  function drawOpts(){
+    $("types").innerHTML=TYPES.map(function(t){ return '<button type="button" class="opt" data-type="'+t+'" aria-pressed="'+(data.type===t)+'">'+t+'</button>'; }).join("");
+    $("sevs").innerHTML=SEVS.map(function(s){ return '<button type="button" class="opt" data-sev="'+s[0]+'" aria-pressed="'+(data.sev===s[0])+'"><b>'+s[0]+'</b><span>'+s[1]+'</span></button>'; }).join("");
+  }
+
+  /* wizard */
+  var steps=document.querySelectorAll(".step"), q=0;
+  function startText(){ var h=$("th").value; return h?(h+":"+($("tm").value||"00")+" "+$("tp").value):""; }
+  function answerText(n){
+    if(n===0) return data.type;
+    if(n===1){ var l=$("loc").value.trim(); return l+(pin?" (map pin placed)":""); }
+    if(n===2) return data.sev;
+    if(n===3){ var d2=$("desc").value.trim(), st=startText(); return d2+(st?" (started "+st+")":""); }
+    if(n===4) return photos.length?(photos.length+(photos.length>1?" photos":" photo")+" added"):"";
+    return "";
+  }
+  function show(n,back,first){
+    var old=steps[cur], nw=steps[n];
+    function enter(){
+      nw.classList.toggle("prev",!!back); nw.classList.add("active"); cur=n; busy=false;
+      $("prog").style.width=((n+.5)/TOTAL*100)+"%";
+      $("back").style.visibility=n===0?"hidden":"visible";
+      if(n===1) drawMap();
+      if(!first) nw.querySelector("h1").focus({preventScroll:true});
+    }
+    if(first||old===nw){ Array.prototype.forEach.call(steps,function(s){ s.classList.remove("active","out"); }); enter(); return; }
+    busy=true; old.classList.toggle("prev",!!back); old.classList.add("out");
+    setTimeout(function(){ old.classList.remove("out","active"); enter(); },190);
+  }
+  function validate(){
+    if(cur===0 && !data.type) return false;
+    if(cur===1){ var ok=!!$("loc").value.trim(); $("e-loc").textContent=ok?"":"Enter where the problem is."; return ok; }
+    if(cur===3){ var d=!!$("desc").value.trim(); $("e-desc").textContent=d?"":"Describe what you’re seeing."; return d; }
+    return true;
+  }
+  var modalOpen=false;
+  function openModal(){
+    var ans=answerText(cur);
+    q=cur; modalOpen=true;
+    $("cq").textContent=steps[cur].querySelector("h1").textContent;
+    $("ca").innerHTML=ans?esc(ans):"<em>Skipped</em>";
+    $("myes").textContent=cur===TOTAL-1?"Yes, send report":(ans?"Yes, continue":"Skip and continue");
+    $("mback").textContent=ans?"Change answer":"Answer now";
+    $("modal").hidden=false; $("myes").focus();
+  }
+  function closeModal(){ $("modal").hidden=true; modalOpen=false; }
+  function next(){
+    if(busy||modalOpen) return;
+    if(!validate()) return;
+    openModal();
+  }
+  $("next").onclick=next;
+  $("back").onclick=function(){ if(!busy&&!modalOpen&&cur>0) show(cur-1,true); };
+  $("mback").onclick=closeModal;
+  $("myes").onclick=function(){ closeModal(); if(q===TOTAL-1){ submit(); } else show(q+1,false); };
+  $("modal").addEventListener("click",function(e){ if(e.target===$("modal")) closeModal(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&modalOpen) closeModal(); });
+  $("types").addEventListener("click",function(e){
+    var b=e.target.closest("[data-type]"); if(!b||busy) return;
+    data.type=b.dataset.type; drawOpts(); setTimeout(next,260);
+  });
+  $("sevs").addEventListener("click",function(e){
+    var b=e.target.closest("[data-sev]"); if(!b||busy) return;
+    data.sev=b.dataset.sev; drawOpts(); setTimeout(next,260);
+  });
+  $("loc").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); next(); } });
+
+  /* map */
+  var ISLANDS=[
+    [[120.6,18.5],[122.2,18.5],[122.3,16.8],[121.5,15.8],[121.6,14.7],[122.5,14.2],[124,12.7],[123.5,12.4],[122.4,13.4],[121.3,13.6],[120.6,14.4],[120.2,15.8],[120.4,16.9]],
+    [[120.3,13.4],[121.5,13.5],[121.3,12.2],[120.7,12.4]],
+    [[117.2,8.4],[118,9],[119.6,11.2],[119.9,11],[118.4,9],[117.5,8.3]],
+    [[121.9,11.9],[122.6,11.6],[123.1,11],[122.5,10.5],[122,10.8]],
+    [[122.8,10.9],[123.4,10.4],[123.2,9.1],[122.6,9.7]],
+    [[123.5,11.2],[124,10.3],[123.4,9.5]],
+    [[124.3,12.5],[125.7,12],[125.5,10.5],[125,9.8],[124.6,10.7],[124.3,11.5]],
+    [[122,7],[123.4,8.5],[124,8.6],[125.2,9.6],[126,9.3],[126.5,7.2],[126,6.2],[125.3,5.6],[124.2,6.2],[124,7.2],[123,6.9]]
+  ];
+  var svg=$("map");
+  function drawMap(){
+    var h=ISLANDS.map(function(p){ return '<polygon class="land" points="'+p.map(function(c){ var q=px(c[0],c[1]); return q[0].toFixed(1)+','+q[1].toFixed(1); }).join(" ")+'"/>'; }).join("");
+    reports.forEach(function(r){
+      if(!r.pin||r.cancelled) return; var q=px(r.pin[1],r.pin[0]);
+      h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5" opacity="'+(r.done?.4:1)+'"/>';
+    });
+    if(pin){ var d=px(pin[1],pin[0]); h+='<circle cx="'+d[0]+'" cy="'+d[1]+'" r="9" fill="none" stroke="var(--brand)" stroke-width="2.5"/><circle cx="'+d[0]+'" cy="'+d[1]+'" r="3" fill="var(--brand)"/>'; }
+    svg.innerHTML=h;
+    $("pinout").textContent=pin?("Pin at "+pin[0].toFixed(3)+", "+pin[1].toFixed(3)):"No pin placed";
+  }
+  svg.addEventListener("click",function(e){
+    var pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+    var p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    pin=[+(21-p.y/K).toFixed(4),+(p.x/K+116).toFixed(4)]; drawMap();
+  });
+  $("clearpin").onclick=function(){ pin=null; drawMap(); };
+  $("geo").onclick=function(){
+    var out=$("pinout");
+    if(!navigator.geolocation){ out.textContent="Location isn’t available. Tap the map instead."; return; }
+    out.textContent="Finding you…";
+    navigator.geolocation.getCurrentPosition(function(g){
+      pin=[+g.coords.latitude.toFixed(4),+g.coords.longitude.toFixed(4)]; drawMap();
+    },function(){ out.textContent="Couldn’t get your location. Tap the map instead."; },{timeout:10000});
+  };
+
+  /* photos */
+  function shrink(file){
+    return new Promise(function(res,rej){
+      var fr=new FileReader(); fr.onerror=rej;
+      fr.onload=function(){
+        var im=new Image(); im.onerror=rej;
+        im.onload=function(){
+          var s=Math.min(1,720/Math.max(im.width,im.height)), c=document.createElement("canvas");
+          c.width=Math.round(im.width*s); c.height=Math.round(im.height*s);
+          c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+          res(c.toDataURL("image/jpeg",0.7));
+        };
+        im.src=fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  function drawPhotos(){
+    $("pv").innerHTML=photos.map(function(p,i){
+      return '<div class="ph"><img src="'+p+'" alt="Photo '+(i+1)+'"><button type="button" data-rm="'+i+'" aria-label="Remove photo '+(i+1)+'">&times;</button></div>';
+    }).join("");
+  }
+  $("photo").addEventListener("change",function(e){
+    var files=Array.prototype.slice.call(e.target.files), err=$("e-photo"), room=3-photos.length;
+    err.textContent=files.length>room?"You can add up to 3 photos.":"";
+    Promise.all(files.slice(0,room).map(shrink)).then(function(r){ photos=photos.concat(r); drawPhotos(); })
+      .catch(function(){ err.textContent="One of those files couldn’t be read as an image."; });
+    e.target.value="";
+  });
+  $("pv").addEventListener("click",function(e){
+    var b=e.target.closest("[data-rm]"); if(!b) return; photos.splice(+b.dataset.rm,1); drawPhotos();
+  });
+
+  /* reports */
+  function render(){
+    var box=$("items");
+    if(!reports.length){ box.innerHTML='<div class="empty">No reports yet. Reports you send will appear here.</div>'; return; }
+    box.innerHTML=reports.map(function(r,i){
+      var ph=(r.photos&&r.photos.length)?'<div class="photos">'+r.photos.map(function(p){ return '<img src="'+p+'" alt="Photo of the problem">'; }).join("")+'</div>':"";
+      var mp=r.pin?' &middot; <a href="https://www.google.com/maps?q='+r.pin[0]+','+r.pin[1]+'" target="_blank" rel="noopener">View on Google Maps</a>':"";
+      return '<article class="item'+((r.done||r.cancelled)?' done':'')+'"><div class="top"><b>'+esc(r.type)+'</b><span class="tag '+r.sev+'">'+r.sev+'</span></div>'
+        +'<p>'+esc(r.loc)+'</p><p>'+esc(r.desc)+'</p>'+(r.start?'<p>Started at '+esc(r.start)+'</p>':'')+(r.by?'<p>Reported by '+esc(r.by)+(r.phone?', '+esc(r.phone):'')+'</p>':'')+(r.cancelled?'<p><b>Cancelled:</b> '+esc(r.cancelled.reason)+(r.cancelled.note?' &mdash; '+esc(r.cancelled.note):'')+'</p>':'')+ph
+        +'<div class="meta"><span>'+esc(r.ref)+' &middot; '+esc(r.date)+mp+'</span></div>'
+        +'<div class="acts">'+(r.cancelled
+          ?'<button data-act="restore" data-i="'+i+'">Reopen</button><button data-act="remove" data-i="'+i+'">Remove</button>'
+          :'<button data-act="resolve" data-i="'+i+'">'+(r.done?'Reopen':'Mark resolved')+'</button><button data-act="cancel" data-i="'+i+'">Cancel</button><button data-act="remove" data-i="'+i+'">Remove</button>')
+        +'</div></article>';
+    }).join("");
+  }
+  var REASONS=["The problem is already fixed","I reported it by mistake","It’s a duplicate report","Other"], pend=null, reason="";
+  function drawReasons(){ $("rreasons").innerHTML=REASONS.map(function(t){ return '<button type="button" class="opt" data-r="'+t+'" aria-pressed="'+(reason===t)+'">'+t+'</button>'; }).join(""); }
+  function openReason(i,act){
+    pend={i:i,act:act}; reason=""; $("rnote").value=""; $("e-reason").textContent="";
+    $("rt").textContent=act==="cancel"?"Cancel this report?":"Remove this report?";
+    $("ryes").textContent=act==="cancel"?"Yes, cancel":"Yes, remove";
+    drawReasons(); $("rmodal").hidden=false;
+  }
+  function closeReason(){ $("rmodal").hidden=true; pend=null; }
+  $("items").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-act]"); if(!b) return;
+    var i=+b.dataset.i, a=b.dataset.act, r=reports[i];
+    if(a==="resolve"){ r.done=!r.done; save(); render(); upd(r,{done:r.done}); }
+    else if(a==="restore"){ delete r.cancelled; save(); render(); upd(r,{cancelled:null}); }
+    else openReason(i,a);
+  });
+  $("rreasons").addEventListener("click",function(e){ var b=e.target.closest("[data-r]"); if(!b) return; reason=b.dataset.r; $("e-reason").textContent=""; drawReasons(); });
+  $("rno").onclick=closeReason;
+  $("rmodal").addEventListener("click",function(e){ if(e.target===$("rmodal")) closeReason(); });
+  $("ryes").onclick=function(){
+    var note=$("rnote").value.trim();
+    if(!reason){ $("e-reason").textContent="Choose a reason."; return; }
+    if(reason==="Other"&&!note){ $("e-reason").textContent="Add a note to explain."; return; }
+    var tr=reports[pend.i];
+    if(pend.act==="cancel"){ tr.cancelled={reason:reason,note:note}; upd(tr,{cancelled:tr.cancelled}); }
+    else{ if(tr.id) sync({action:"remove",id:tr.id,token:tr.token}); reports.splice(pend.i,1); }
+    save(); closeReason(); render();
+  };
+  function view(name){
+    $("wizard").style.display=name==="wizard"?"block":"none";
+    $("login").style.display=name==="login"?"block":"none";
+    $("toggle").style.display=name==="login"?"none":"";
+    document.body.classList.toggle("is-login",name==="login");
+    $("done").style.display=name==="done"?"block":"none";
+    $("toggle").classList.toggle("new",name!=="wizard");
+    var lbl=name==="wizard"?"View reports":"New report";
+    $("toggle").setAttribute("aria-label",lbl); $("toggle").title=lbl;
+    if(name==="done") render();
+    window.scrollTo(0,0);
+  }
+  $("toggle").onclick=function(){ view($("done").style.display==="block"?"wizard":"done"); $("ok").hidden=true; };
+  $("again").onclick=function(){ view("wizard"); };
+
+  function submit(){
+    var ref="CC-"+Math.random().toString(36).slice(2,7).toUpperCase();
+    reports.unshift({type:data.type,loc:$("loc").value.trim(),desc:$("desc").value.trim(),start:startText(),by:user?user.name:"",phone:user?user.phone:"",ref:ref,id:rid(),token:rid(),createdAt:Date.now(),done:false,pin:pin,photos:photos,sev:data.sev,
+      date:new Date().toLocaleDateString("en-PH",{month:"short",day:"numeric"})});
+    var saved=save(), note="";
+    sync({action:"create",report:reports[0]});
+    if(!saved){ reports[0].photos=[]; saved=save(); note=saved?" The photos were too large to keep.":" This browser couldn’t save the report."; }
+    $("ref").textContent=ref;
+    $("ok").innerHTML='<strong>Report sent.</strong> Your reference is '+ref+'. Keep it to follow up.'+note;
+    $("ok").hidden=false;
+    data={type:"",sev:"Moderate"}; pin=null; photos=[]; drawPhotos(); drawOpts();
+    ["loc","desc"].forEach(function(id){ $(id).value=""; }); $("th").value=""; $("tm").value=""; $("tp").value="AM";
+    show(0,true,true);
+    view("done");
+  }
+
+  function setTheme(t){
+    document.documentElement.setAttribute("data-theme",t);
+    $("theme").setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode");
+    $("theme").setAttribute("aria-pressed",t==="dark");
+    try{ localStorage.setItem("communitycare-theme",t); }catch(e){}
+  }
+  $("theme").onclick=function(){ setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark"); };
+  var saved="light"; try{ saved=localStorage.getItem("communitycare-theme")||"light"; }catch(e){}
+  setTheme(saved==="dark"?"dark":"light");
+
+  (function(){
+    var h='<option value="">Hour</option>', m='<option value="">Min</option>', i;
+    for(i=1;i<=12;i++) h+='<option>'+i+'</option>';
+    for(i=0;i<60;i++) m+='<option>'+(i<10?'0':'')+i+'</option>';
+    $("th").innerHTML=h; $("tm").innerHTML=m;
+  })();
+  drawOpts(); drawMap(); show(0,false,true);
+
+  var user=null;
+  try{ user=JSON.parse(localStorage.getItem("communitycare-user")||"null"); }catch(e){}
+  function updateWho(){ $("who").textContent=user?("Signed in as "+user.name+" · "+user.phone):""; }
+  $("login-go").onclick=function(){
+    var n=$("lname").value.trim(), p=$("lphone").value.trim(), digits=p.replace(/\D/g,"");
+    var e1=n?"":"Enter your name.";
+    var e2=(digits.length>=7&&digits.length<=15&&/^[+\d\s()-]+$/.test(p))?"":"Enter a valid phone number.";
+    $("e-lname").textContent=e1; $("e-lphone").textContent=e2;
+    if(e1||e2) return;
+    user={name:n,phone:p};
+    try{ localStorage.setItem("communitycare-user",JSON.stringify(user)); }catch(x){}
+    syncWho(); view("wizard");
+  };
+  ["lname","lphone"].forEach(function(id){ $(id).addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); $("login-go").click(); } }); });
+  $("logout").onclick=function(){
+    user=null; try{ localStorage.removeItem("communitycare-user"); }catch(x){}
+    $("lname").value=""; $("lphone").value=""; syncWho(); view("login");
+  };
+  function syncWho(){
+    updateWho();
+    if(user){ $("logout").textContent="Log out"; }
+    else{ $("who").textContent="Browsing as a guest"; $("logout").textContent="Log in"; }
+  }
+  syncWho(); view(user?"wizard":"login");
+})();
+</script>
+</body>
+</html>
